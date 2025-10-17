@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Bike EMI App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f5f6fa;
+            color: #333;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.1);
+            border-left: 4px solid white;
+        }
+
+        .sidebar-menu i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e1e1e1;
+        }
+
+        .header h1 {
+            color: #333;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            padding: 8px 15px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Applications Table */
+        .applications-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e1e1;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d1edff; color: #0c5460; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+            font-size: 12px;
+        }
+
+        .btn-view { background: #17a2b8; color: white; }
+        .btn-approve { background: #28a745; color: white; }
+        .btn-reject { background: #dc3545; color: white; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 5px;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏍️ Bike EMI Admin</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" onclick="showSection('dashboard')"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="#" onclick="showSection('applications')"><i class="fas fa-file-alt"></i> Applications</a></li>
+                <li><a href="#" onclick="showSection('analytics')"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Admin Dashboard</h1>
+                <div class="user-info">
+                    <span>Welcome, Admin</span>
+                    <a href="/admin/logout" class="logout-btn">Logout</a>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="section">
+                <div class="stats-grid" id="stats-grid">
+                    <!-- Stats will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Applications Section -->
+            <div id="applications-section" class="section" style="display: none;">
+                <div class="applications-section">
+                    <div class="section-header">
+                        <h2>Loan Applications</h2>
+                    </div>
+                    
+                    <div class="filters">
+                        <select id="status-filter" class="filter-select" onchange="loadApplications()">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="applications-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Bike</th>
+                                    <th>Loan Amount</th>
+                                    <th>Status</th>
+                                    <th>Applied Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applications-tbody">
+                                <!-- Applications will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination" id="pagination">
+                        <!-- Pagination will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Details Modal -->
+    <div id="application-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modal-content">
+                <!-- Modal content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const perPage = 10;
+
+        // Show section function
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            
+            if (sectionName === 'dashboard') {
+                loadDashboardStats();
+            } else if (sectionName === 'applications') {
+                loadApplications();
+            }
+        }
+
+        // Load dashboard stats
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch('/admin/api/stats');
+                const data = await response.json();
+                
+                const statsGrid = document.getElementById('stats-grid');
+                statsGrid.innerHTML = `
+                    <div class="stat-card">
+                        <i class="fas fa-file-alt" style="color: #667eea;"></i>
+                        <div class="stat-number">${data.total_applications}</div>
+                        <div class="stat-label">Total Applications</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-clock" style="color: #ffc107;"></i>
+                        <div class="stat-number">${data.recent_applications}</div>
+                        <div class="stat-label">Last 7 Days</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-indian-rupee-sign" style="color: #28a745;"></i>
+                        <div class="stat-number">₹${data.total_loan_amount.toLocaleString()}</div>
+                        <div class="stat-label">Total Loan Amount</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-motorcycle" style="color: #dc3545;"></i>
+                        <div class="stat-number">${data.brand_stats.length}</div>
+                        <div class="stat-label">Brands</div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load applications
+        async function loadApplications(page = 1) {
+            try {
+                const statusFilter = document.getElementById('status-filter').value;
+                const response = await fetch(`/admin/api/applications?status=${statusFilter}&page=${page}&per_page=${perPage}`);
+                const data = await response.json();
+                
+                currentPage = page;
+                displayApplications(data.applications);
+                setupPagination(data.total_pages, page);
+            } catch (error) {
+                console.error('Error loading applications:', error);
+            }
+        }
+
+        // Display applications in table
+        function displayApplications(applications) {
+            const tbody = document.getElementById('applications-tbody');
+            tbody.innerHTML = '';
+
+            applications.forEach(app => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${app._id.substring(0, 8)}...</td>
+                    <td>${app.name}</td>
+                    <td>${app.phone}</td>
+                    <td>${app.brand} ${app.model}</td>
+                    <td>₹${app.loan_amount.toLocaleString()}</td>
+                    <td><span class="status-badge status-${app.status}">${app.status}</span></td>
+                    <td>${new Date(app.applied_at).toLocaleDateString()}</td>
+                    <td>
+                        <button class="action-btn btn-view" onclick="viewApplication('${app._id}')">View</button>
+                        ${app.status === 'pending' ? `
+                            <button class="action-btn btn-approve" onclick="updateStatus('${app._id}', 'approved')">Approve</button>
+                            <button class="action-btn btn-reject" onclick="updateStatus('${app._id}', 'rejected')">Reject</button>
+                        ` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Setup pagination
+        function setupPagination(totalPages, currentPage) {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+
+            for (let i = 1; i <= totalPages; i++) {
+                const button = document.createElement('button');
+                button.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                button.textContent = i;
+                button.onclick = () => loadApplications(i);
+                pagination.appendChild(button);
+            }
+        }
+
+        // View application details
+        async function viewApplication(applicationId) {
+            try {
+                const response = await fetch(`/admin/api/application/${applicationId}`);
+                const application = await response.json();
+                
+                const modalContent = document.getElementById('modal-content');
+                modalContent.innerHTML = `
+                    <h2>Application Details</h2>
+                    <div style="margin: 20px 0;">
+                        <h3>Personal Information</h3>
+                        <p><strong>Name:</strong> ${application.name}</p>
+                        <p><strong>Phone:</strong> ${application.phone}</p>
+                        <p><strong>Email:</strong> ${application.email}</p>
+                        <p><strong>Aadhar:</strong> ${application.aadhar_number}</p>
+                        <p><strong>Driving License:</strong> ${application.driving_license}</p>
+                        <p><strong>Salary:</strong> ₹${application.salary.toLocaleString()}</p>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h3>Bike Details</h3>
+                        <p><strong>Brand:</strong> ${application.brand}</p>
+                        <p><strong>Model:</strong> ${application.model}</p>
+                        <p><strong>Variant:</strong> ${application.variant}</p>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h3>Loan Details</h3>
+                        <p><strong>Loan Amount:</strong> ₹${application.loan_amount.toLocaleString()}</p>
+                        <p><strong>Tenure:</strong> ${application.months} months</p>
+                        <p><strong>EMI:</strong> ₹${application.emi.toLocaleString()}</p>
+                        <p><strong>Total Payable:</strong> ₹${application.total.toLocaleString()}</p>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h3>Application Status</h3>
+                        <p><strong>Status:</strong> <span class="status-badge status-${application.status}">${application.status}</span></p>
+                        <p><strong>Applied Date:</strong> ${application.applied_at}</p>
+                    </div>
+                    
+                    ${application.status === 'pending' ? `
+                        <div style="margin: 20px 0;">
+                            <button class="action-btn btn-approve" onclick="updateStatus('${application._id}', 'approved')">Approve</button>
+                            <button class="action-btn btn-reject" onclick="updateStatus('${application._id}', 'rejected')">Reject</button>
+                        </div>
+                    ` : ''}
+                    
+                    <div style="margin: 20px 0;">
+                        <a href="/generate_pdf/${application._id}" target="_blank" class="action-btn btn-view">Download PDF</a>
+                    </div>
+                `;
+                
+                document.getElementById('application-modal').style.display = 'block';
+            } catch (error) {
+                console.error('Error loading application:', error);
+            }
+        }
+
+        // Update application status
+        async function updateStatus(applicationId, status) {
+            try {
+                const response = await fetch(`/admin/api/application/${applicationId}/update`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ status: status })
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    alert(`Application ${status} successfully!`);
+                    closeModal();
+                    loadApplications(currentPage);
+                } else {
+                    alert('Error updating application: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+                alert('Error updating application status');
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('application-modal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('application-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Load dashboard on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardStats();
+        });
+    </script>
+</body>
+</html>

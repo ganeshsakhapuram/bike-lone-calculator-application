@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bike EMI App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Bike EMI Loan Calculator</h1>
+        <p class="sub">Select your bike, set loan, and calculate EMI</p>
+    </header>
+
+    <main class="main-grid">
+        <!-- Left Panel: Bike & Loan Selection -->
+        <section class="left">
+            <div class="card">
+                <h2>Select Bike</h2>
+                <label>Brand</label>
+                <select id="brand">
+                    <option value="">Select Brand</option>
+                    {% for brand in bikes %}
+                        <option value="{{ brand }}">{{ brand }}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Model</label>
+                <select id="model"><option value="">Select Model</option></select>
+
+                <label>Variant</label>
+                <select id="variant"><option value="">Select Variant</option></select>
+
+                <hr>
+
+                <label>Loan Amount</label>
+                <input type="range" id="loan_amount" min="10000" max="400000" step="1000" value="100000">
+                <span id="loan_display">₹100,000</span>
+
+                <label>Months</label>
+                <input type="number" id="months" value="12" min="1">
+
+                <label>Interest Rate (%)</label>
+                <input type="number" id="rate" value="8" min="0" step="0.1">
+
+                <button id="calcBtn">Calculate EMI</button>
+
+                <!-- Application Form -->
+                <hr>
+                <h3>Apply for Loan</h3>
+                <label>Full Name</label>
+                <input type="text" id="applicant_name" placeholder="Enter your full name">
+                
+                <label>Phone Number</label>
+                <input type="tel" id="applicant_phone" placeholder="Enter your phone number">
+                
+                <label>Email</label>
+                <input type="email" id="applicant_email" placeholder="Enter your email">
+
+                <label>Monthly Salary (₹)</label>
+                <input type="number" id="applicant_salary" placeholder="Enter monthly salary">
+                
+                <label>Aadhar Number</label>
+                <input type="text" id="aadhar_number" placeholder="Enter Aadhar number">
+                
+                <label>Driving License Number</label>
+                <input type="text" id="driving_license" placeholder="Enter driving license number">
+
+                <label>Aadhar Card (PDF/Image)</label>
+                <input type="file" id="aadhar_file" accept=".pdf,.jpg,.jpeg,.png">
+                
+                <label>Driving License (PDF/Image)</label>
+                <input type="file" id="driving_license_file" accept=".pdf,.jpg,.jpeg,.png">
+                
+                <label>Salary Slip (PDF/Image)</label>
+                <input type="file" id="salary_slip_file" accept=".pdf,.jpg,.jpeg,.png">
+                
+                <button id="submitApplication">Submit Application</button>
+                <button id="downloadPdf" style="display:none; background-color: #4CAF50;">Download Application PDF</button>
+            </div>
+        </section>
+
+        <!-- Middle Panel: Bike Info & EMI Result -->
+        <section class="middle">
+            <div class="card" id="bike-details">
+                <p>Select a model to see details</p>
+            </div>
+
+            <div class="card result">
+                <h2>Monthly EMI: <span id="emi">--</span></h2>
+                <p>Loan Amount: ₹<span id="loan">--</span></p>
+                <p>Interest: ₹<span id="interest">--</span></p>
+                <p>Total Payable: ₹<span id="total">--</span></p>
+                <p>Rate: <span id="rate_disp">--</span>% for <span id="duration">--</span> months</p>
+            </div>
+        </section>
+
+        <!-- Right Panel: Bike Image with Arrows & Popular Bikes -->
+        <aside class="right">
+            <div class="card image-card">
+                <div class="image-navigation">
+                    <button id="prevColor" class="color-arrow">&#8592;</button>
+                    <div class="image-container">
+                        <img id="bike_img" src="https://cdn.pixabay.com/photo/2016/03/27/19/51/cartoon-1280193_1280.png" alt="Bike Preview">
+                    </div>
+                    <button id="nextColor" class="color-arrow">&#8594;</button>
+                </div>
+                <p class="caption">Bike Preview</p>
+                <div class="image-counter">
+                    <span id="currentImage">1</span> / <span id="totalImages">1</span>
+                </div>
+            </div>
+
+            <!-- Popular Bikes Section -->
+            <div class="card popular-bikes">
+                <h3>Popular Bikes</h3>
+                <div class="bike-grid">
+                    {% for bike in popular_bikes %}
+                    <div class="bike-item" data-model="{{ bike.name }}">
+                        <img src="{{ bike.image }}" alt="{{ bike.name }}">
+                        <div class="bike-info">
+                            <strong>{{ bike.name }}</strong>
+                            <span>{{ bike.brand }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <footer>
+        <p>© 2025 Bike EMI App | Built with ❤️ by Ganesh</p>
+    </footer>
+</div>
+
+<script>
+    const bikesData = {{ bikes | tojson }};
+    const popularBikes = {{ popular_bikes | tojson }};
+</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
